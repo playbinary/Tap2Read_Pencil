@@ -105,12 +105,14 @@ def _d1(b, kb):
 
 
 def count_plain_frames(plain):
-    """Count valid MP3 frame headers in plaintext audio (step 1: frames can
-    start at odd offsets because MP3 frame lengths are odd)."""
+    """Count valid MP3 frame headers in plaintext audio (any byte offset)."""
     n = 0
-    for i in range(0, len(plain) - 2):
+    i = plain.find(b'\xff')
+    last = len(plain) - 3
+    while 0 <= i <= last:
         if is_mp3_frame(plain[i], plain[i + 1], plain[i + 2]):
             n += 1
+        i = plain.find(b'\xff', i + 1)
     return n
 
 
